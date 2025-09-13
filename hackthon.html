@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Adaptive Learning Companion</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; background: #f9f9f9; }
+    h1 { color: #2c3e50; }
+    textarea { width: 100%; height: 150px; margin-bottom: 1em; }
+    button { padding: 10px 20px; margin-top: 10px; }
+    .question { margin: 1em 0; padding: 1em; background: #fff; border-radius: 5px; box-shadow: 0 0 5px #ccc; }
+    .recommendation { background: #e8f5e9; padding: 1em; margin-top: 1em; border-left: 5px solid #4caf50; }
+  </style>
+</head>
+<body>
+
+  <h1>📚 Adaptive Learning Companion</h1>
+
+  <p>Paste your educational content below:</p>
+  <textarea id="contentInput" placeholder="Paste your lesson or notes here..."></textarea>
+  <button onclick="processContent()">Generate Assessment</button>
+
+  <div id="output"></div>
+
+  <script>
+    function processContent() {
+      const content = document.getElementById('contentInput').value;
+      const words = [...new Set(content.match(/\b\w{6,}\b/g))];
+      const output = document.getElementById('output');
+      output.innerHTML = '';
+
+      if (!content || words.length < 4) {
+        output.innerHTML = "<p>Please enter more detailed content to generate questions.</p>";
+        return;
+      }
+
+      // Generate 5 MCQs
+      let score = 0;
+      for (let i = 0; i < 5; i++) {
+        const correct = words[Math.floor(Math.random() * words.length)];
+        const distractors = words.filter(w => w !== correct).sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [...distractors, correct].sort(() => 0.5 - Math.random());
+
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question';
+        questionDiv.innerHTML = `<strong>Q${i + 1}:</strong> What is the meaning of "<em>${correct}</em>"?<br>`;
+
+        options.forEach((opt, idx) => {
+          const label = String.fromCharCode(65 + idx);
+          questionDiv.innerHTML += `<label><input type="radio" name="q${i}" value="${opt}" onclick="checkAnswer(this, '${correct}')"> ${label}. ${opt}</label><br>`;
+        });
+
+        output.appendChild(questionDiv);
+      }
+
+      // Recommend topics based on sentence clustering (simulated)
+      const sentences = content.split(/[.!?]/).filter(s => s.trim().length > 20);
+      const recommendations = sentences.slice(0, 3).map((s, i) => `<li>Topic ${i + 1}: ${s.trim().slice(0, 60)}...</li>`).join('');
+      output.innerHTML += `<div class="recommendation"><strong>🎯 Recommended Study Topics:</strong><ul>${recommendations}</ul></div>`;
+    }
+
+    function checkAnswer(input, correct) {
+      const selected = input.value;
+      const parent = input.closest('.question');
+      const result = document.createElement('p');
+      result.style.fontWeight = 'bold';
+      result.textContent = selected === correct ? '✅ Correct!' : `❌ Incorrect. Correct answer: ${correct}`;
+      parent.appendChild(result);
+      input.disabled = true;
+    }
+  </script>
+
+</body>
+</html>
